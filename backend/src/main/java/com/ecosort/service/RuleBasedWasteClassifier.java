@@ -12,12 +12,10 @@ import java.util.Optional;
 public class RuleBasedWasteClassifier {
 
     private static final List<String> HAZARDOUS = List.of(
-            // Batteries
             "battery", "batteries", "lithium battery", "lithium ion battery",
             "rechargeable battery", "car battery", "button battery",
             "coin cell battery", "power bank",
 
-            // Electronic waste
             "e waste", "electronic waste", "electronics waste",
             "mobile phone", "cell phone", "smartphone",
             "laptop", "notebook computer", "desktop computer",
@@ -28,19 +26,16 @@ public class RuleBasedWasteClassifier {
             "broken electronics", "earbuds", "wireless earbuds",
             "charger", "charging cable", "computer cable",
 
-            // Hazardous bulbs
             "cfl bulb", "compact fluorescent bulb",
             "fluorescent bulb", "fluorescent tube",
             "mercury bulb", "mercury lamp",
 
-            // Medicines and medical waste
             "medicine", "medicines", "medication", "medications",
             "expired medicine", "expired medicines",
             "prescription drugs", "pills", "tablets medicine",
             "syringe", "syringes", "needle", "needles",
             "medical sharps", "medical waste",
 
-            // Chemicals and household hazardous waste
             "pesticide", "pesticides", "insecticide", "herbicide",
             "chemical", "chemicals", "toxic chemical",
             "paint", "paint thinner", "solvent", "motor oil",
@@ -52,7 +47,6 @@ public class RuleBasedWasteClassifier {
     );
 
     private static final List<String> RECYCLABLE = List.of(
-            // Plastic containers commonly accepted in some recycling systems
             "plastic bottle", "plastic bottles",
             "pet bottle", "pet bottles",
             "hdpe bottle", "hdpe bottles",
@@ -62,7 +56,6 @@ public class RuleBasedWasteClassifier {
             "plastic tub", "plastic tubs",
             "plastic jug", "plastic jugs",
 
-            // Paper and cardboard
             "cardboard", "cardboard box", "cardboard boxes",
             "corrugated cardboard", "paper", "waste paper",
             "newspaper", "newspapers", "magazine", "magazines",
@@ -70,12 +63,10 @@ public class RuleBasedWasteClassifier {
             "paper packaging", "paper bag", "paper bags",
             "envelope", "envelopes",
 
-            // Glass
             "glass bottle", "glass bottles",
             "glass jar", "glass jars",
             "glass container", "glass containers",
 
-            // Metal
             "aluminum can", "aluminium can",
             "aluminum cans", "aluminium cans",
             "metal can", "metal cans",
@@ -84,13 +75,11 @@ public class RuleBasedWasteClassifier {
             "scrap metal", "metal container",
             "aluminum foil", "aluminium foil",
 
-            // Other commonly recyclable materials
             "metal scrap", "clean metal",
             "empty aerosol can"
     );
 
     private static final List<String> BIODEGRADABLE = List.of(
-            // Fruit and vegetable waste
             "banana peel", "banana peels",
             "orange peel", "orange peels",
             "lemon peel", "lemon peels",
@@ -103,7 +92,6 @@ public class RuleBasedWasteClassifier {
             "onion peel", "onion peels",
             "carrot peel", "carrot peels",
 
-            // Food waste
             "food waste", "food scrap", "food scraps",
             "leftover food", "food leftovers",
             "cooked rice", "stale bread",
@@ -112,16 +100,14 @@ public class RuleBasedWasteClassifier {
             "eggshell", "eggshells",
             "fish scraps", "meat scraps",
 
-            // Garden waste
             "leaves", "dry leaves", "green leaves",
             "fallen leaves", "grass clippings",
-            "garden waste", "garden trimmings",
-            "plant waste", "plant trimmings",
-            "flowers", "flower waste",
-            "weeds", "twigs", "small branches",
-            "untreated wood", "sawdust",
+            "grass clipping", "garden waste",
+            "garden trimmings", "plant waste",
+            "plant trimmings", "flowers", "flower",
+            "flower waste", "weeds", "twigs",
+            "small branches", "untreated wood", "sawdust",
 
-            // Other organic waste
             "coffee grounds", "coffee waste",
             "tea leaves", "tea bags",
             "coconut shell", "coconut husk",
@@ -130,7 +116,6 @@ public class RuleBasedWasteClassifier {
     );
 
     private static final List<String> AMBIGUOUS = List.of(
-            // Plastic and mixed packaging
             "plastic bag", "plastic bags",
             "plastic wrapper", "plastic wrappers",
             "plastic wrap", "cling film",
@@ -144,22 +129,18 @@ public class RuleBasedWasteClassifier {
             "milk carton", "juice carton",
             "tetra pak", "tetra pack",
 
-            // Containers and mixed materials
             "pizza box", "takeaway container",
             "food container", "food packaging",
             "plastic cutlery", "disposable cup",
             "disposable plate", "disposable container",
             "broken glass", "ceramic",
-            "ceramic plate", "mirror",
-            "window glass",
+            "ceramic plate", "mirror", "window glass",
 
-            // Electronics-related accessories and uncertain products
             "phone case", "mobile cover",
             "phone cover", "plastic phone case",
             "silicone phone case", "rubber phone case",
             "led bulb", "light bulb", "incandescent bulb",
 
-            // Textiles and miscellaneous
             "clothing", "old clothes", "fabric",
             "textile", "shoes", "footwear",
             "leather", "mattress", "carpet",
@@ -175,12 +156,14 @@ public class RuleBasedWasteClassifier {
 
         String normalized = normalize(itemName);
 
-        // Uncertain items should not be assigned a category automatically.
+        if (normalized.isEmpty()) {
+            return Optional.empty();
+        }
+
         if (containsAny(normalized, AMBIGUOUS)) {
             return Optional.empty();
         }
 
-        // Hazardous waste is checked before ordinary recycling.
         if (containsAny(normalized, HAZARDOUS)) {
             return Optional.of(result(
                     WasteCategory.HAZARDOUS,
@@ -257,6 +240,10 @@ public class RuleBasedWasteClassifier {
     }
 
     private static String normalize(String text) {
+        if (text == null) {
+            return "";
+        }
+
         return text.toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+", " ")
                 .trim()
