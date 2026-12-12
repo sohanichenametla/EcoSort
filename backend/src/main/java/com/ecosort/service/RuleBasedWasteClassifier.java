@@ -27,7 +27,7 @@ public class RuleBasedWasteClassifier {
             "charger", "charging cable", "computer cable",
 
             "cfl bulb", "compact fluorescent bulb",
-            "fluorescent bulb", "fluorescent tube",
+            "fluorescent bulb", "fluorescent tube","fluorescent light bulb","fluorescent light tube",
             "mercury bulb", "mercury lamp",
 
             "medicine", "medicines", "medication", "medications",
@@ -160,9 +160,7 @@ public class RuleBasedWasteClassifier {
             return Optional.empty();
         }
 
-        if (containsAny(normalized, AMBIGUOUS)) {
-            return Optional.empty();
-        }
+        
 
         if (containsAny(normalized, HAZARDOUS)) {
             return Optional.of(result(
@@ -178,7 +176,9 @@ public class RuleBasedWasteClassifier {
                             + "soil, water, and the surrounding environment."
             ));
         }
-
+        if (containsAny(normalized, AMBIGUOUS)) {
+                return Optional.empty();
+        }
         if (containsAny(normalized, RECYCLABLE)) {
             return Optional.of(result(
                     WasteCategory.RECYCLABLE,

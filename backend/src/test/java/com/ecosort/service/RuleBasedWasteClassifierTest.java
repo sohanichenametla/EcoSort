@@ -67,6 +67,8 @@ class RuleBasedWasteClassifierTest {
 
         assertEquals(WasteCategory.HAZARDOUS,
                 classifier.classify("pesticide").orElseThrow().category());
+        assertEquals(WasteCategory.HAZARDOUS,
+                classifier.classify("fluorescent light bulb").orElseThrow().category());        
     }
 
     @Test
@@ -77,6 +79,7 @@ class RuleBasedWasteClassifierTest {
         assertFalse(classifier.classify("styrofoam").isPresent());
         assertFalse(classifier.classify("mixed material packaging").isPresent());
         assertFalse(classifier.classify("broken glass").isPresent());
+        assertFalse(classifier.classify("LED light bulb").isPresent());
     }
 
     @Test
